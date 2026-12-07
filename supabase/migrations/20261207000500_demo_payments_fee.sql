@@ -1,9 +1,10 @@
 -- Demo payment gateway and the 3% service fee, from the "Temporary Demo Payment Gateway" guide.
 -- Projects that already ran setup.sql: run only this file in the SQL editor.
--- Demo payments only work while settings.payment_mode = 'demo'. Switch it to 'paystack' before real students pay:
---   update public.settings set value = '"paystack"' where key = 'payment_mode';
+-- payment_mode starts as 'paystack', so demo_pay is refused. Only on a project used for demonstrations, switch it on:
+--   update public.settings set value = '"demo"' where key = 'payment_mode';
+-- Never on a project that takes real payments: in demo mode any signed in student could mark their own bed as paid.
 
-insert into public.settings values ('service_fee_rate', '0.03'), ('payment_mode', '"demo"') on conflict (key) do nothing;
+insert into public.settings values ('service_fee_rate', '0.03'), ('payment_mode', '"paystack"') on conflict (key) do nothing;
 
 alter table public.payments
   add column hostel_fee_ghs  numeric(10,2),
