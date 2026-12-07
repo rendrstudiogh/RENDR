@@ -44,6 +44,8 @@ suite of functional, security and two-session race tests run clean on PostgreSQL
    psql "<your database connection string>" -f supabase/seed.sql
    ```
    If `db push` complains about `pg_cron`, enable pg_cron under Database, Extensions, then run it again.
+   **Already ran setup.sql before 7 Dec 2026?** Run only `supabase/migrations/20261207000500_demo_payments_fee.sql`. It adds the 3% service fee and the demo payment gateway (`demo_pay('success' | 'failure')`), which records every attempt with a `DEMO-` reference and never asks for card or mobile money details.
+   Demo payments work only while `payment_mode` is `demo`. Before real students pay, switch it off: `update public.settings set value = '"paystack"' where key = 'payment_mode';`
 2. **Turn on email confirmation** (Authentication, Sign in providers, Email: Confirm email) and set the Site URL to the GitHub Pages address.
 3. **Make yourself the first administrator.** Sign up on the site, then in the SQL editor:
    ```sql
