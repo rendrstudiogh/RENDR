@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3:15 song story</title>
+<meta name="claude:search" content="A vertical animated short of about 100 seconds that tells a story of two friends in love who both deny it, set to the song 3:15 (Breathe). Group chats, call logs, an Instagram story, split screen nights at 3:15 and a morning text exchange, drawn in a flat outlined cartoon style lit by phones, moonlight and lamps. Includes play, scrub and a panel to retime each section to the song, like a TikTok or YouTube Shorts storyboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eeebe4,#121118);--ink:light-dark(#16151c,#efebe2);--mute:light-dark(#5b5866,#a7a3b2);--line:light-dark(#d6d1c6,#2a2833);--btn:light-dark(#16151c,#efebe2);--btnInk:light-dark(#fff,#16151c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:auto;padding:28px 16px 48px;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:40px;align-items:start}
+.phone{position:relative;aspect-ratio:9/16;border-radius:28px;overflow:hidden;background:#000;box-shadow:0 20px 60px #0005}
+svg{display:block;width:100%;height:100%}
+.ctl{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+button,.file{font:700 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--btn);color:var(--btnInk);cursor:pointer;display:inline-flex;align-items:center;position:relative}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,.file:focus-within{outline:3px solid #f2b631;outline-offset:2px}
+input[type=range]{flex:1;accent-color:#8a5cf0;height:44px;min-width:140px}
+input[type=number]{font:16px Inter,sans-serif;width:92px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.file input{position:absolute;width:1px;height:1px;opacity:0}
+h1{font:400 clamp(32px,5vw,48px)/1.05 "Archivo Black",sans-serif;margin:0 0 14px}
+p{max-width:64ch;color:var(--mute);margin:0 0 14px}
+h2{font:700 17px Inter,sans-serif;margin:28px 0 10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row b{font:700 15px Inter,sans-serif;display:block}.row span{color:var(--mute);font-size:14px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:8px}
+.shots{display:grid;gap:4px}
+.shot{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
+.shot b{font-weight:700}.shot span{color:var(--mute)}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:8px 0 4px}
+small{color:var(--mute);font-size:13px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.phone{max-width:380px;margin:auto}}
+body.cap main{display:block;padding:0;max-width:none}body.cap .phone{border-radius:0;box-shadow:none;width:1080px;height:1920px}body.cap .ctl,body.cap section{display:none}
+</style>
+</head>
+<body>
+<main>
+<div>
+<div class="phone"><svg id="s" viewBox="0 0 1080 1920" aria-label="Animated short"></svg></div>
+<div class="ctl"><button id="pp">Pause</button><input id="sc" type="range" min="0" max="100" step="0.01" value="0" aria-label="Scrub timeline"><span id="tc" style="font:700 14px Inter;width:56px">0.0s</span></div>
+</div>
+<section>
+<h1>3:15: just friends</h1>
+<p>Two people who are obviously in love, and both too scared to go first. Everyone can see it except them. Nobody confesses. Nobody leaves. The cycle continues.</p>
+<h2>Locked to the song</h2>
+<p>The song runs once, without cuts, sped up 5%: the second half of verse 2 and the pre-chorus sit muffled under the voice, then the full chorus plays open at the climax. The voice changes speed with the story: a fast setup montage, slower beats where it hurts, and a silent stare before the drop. The MP4 has the music and voiceover; this preview is silent.</p>
+<div class="bar" id="bar"></div>
+<h2>Shot list</h2>
+<div class="shots" id="tl"></div>
+<p style="margin-top:18px"><small>Captions are original narration, not song lyrics. Audio is not baked into the export; add it in the Shorts or TikTok editor.</small></p>
+</section>
+</main>
+<script>
+{
+const S=document.getElementById('s'),W=1080,H=1920,K='#16151c',OW=7;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),seg=(t,a,b)=>cl((t-a)/(b-a)),ease=x=>x<.5?4*x*x*x:1-(-2*x+2)**3/2,lerp=(a,b,k)=>a+(b-a)*k;
+const ln=`stroke="${K}" stroke-width="${OW}" stroke-linejoin="round" stroke-linecap="round"`;
+const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mix=(a,b,k)=>'#'+hx(a).map((v,i)=>Math.round(lerp(v,hx(b)[i],k)).toString(16).padStart(2,'0')).join('');
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+const CAST={
+ him:{skin:'#7a4a2e',nose:'#5a331e',top:'#2f7a7e',acc:'#f2b631',pants:'#3b3a48',shoe:'#f4f1ea',
+  back:()=>'',
+  head:`<path d="M-54,-6 Q0,16 54,-6 L66,-118 Q70,-184 0,-186 Q-70,-184 -66,-118 Z" fill="SK" ${ln}/>
+        <path d="M-66,-96 a14,18 0 1 0 0,30 M66,-96 a14,18 0 1 1 0,30" fill="SK" ${ln}/>`,
+  hair:`<path d="M-70,-118 L-68,-196 Q0,-222 68,-196 L70,-118 Q62,-152 34,-156 Q0,-140 -34,-156 Q-62,-152 -70,-118 Z" fill="${K}" ${ln}/>`,
+  eyeY:-100,eyeX:27,eyeR:[19,24],brow:-138},
+ neu:{skin:'#d9a074',nose:'#a8714a',top:'#f2b631',acc:'#e0785f',pants:'#2d4a6e',shoe:'#e0785f',
+  back:()=>[[-92,-110,46],[92,-110,46],[-84,-40,40],[84,-40,40],[-60,-180,52],[60,-180,52],[0,-200,56]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${K}" ${ln}/>`).join(''),
+  head:`<ellipse cx="0" cy="-88" rx="68" ry="86" fill="SK" ${ln}/>
+        <circle cx="-66" cy="-52" r="15" fill="none" stroke="#f2b631" stroke-width="7"/><circle cx="66" cy="-52" r="15" fill="none" stroke="#f2b631" stroke-width="7"/>`,
+  hair:[[-50,-160,30],[-18,-176,32],[18,-176,32],[50,-160,30],[-70,-130,22],[70,-130,22]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${K}"/>`).join(''),
+  eyeY:-98,eyeX:28,eyeR:[20,22],brow:-128,glasses:1},
+ her:{skin:'#f0c4a0',nose:'#c98f6c',top:'#8a5cf0',acc:'#f4f1ea',pants:'#22212b',shoe:'#22212b',
+  back:()=>`<path d="M-86,40 L-88,-130 Q-86,-212 0,-214 Q86,-212 88,-130 L86,40 Q0,56 -86,40 Z" fill="${K}" ${ln}/>`,
+  head:`<path d="M-50,-4 Q0,12 50,-4 Q66,-70 62,-130 Q56,-186 0,-188 Q-56,-186 -62,-130 Q-66,-70 -50,-4 Z" fill="SK" ${ln}/>`,
+  hair:`<path d="M-66,-104 L-66,-150 Q-60,-204 0,-206 Q60,-204 66,-150 L66,-104 Z" fill="${K}" ${ln}/>`,
+  eyeY:-82,eyeX:25,eyeR:[18,20],brow:-108}
+};
+
+CAST.guy={...CAST.him,skin:'#b07a4f',nose:'#82532f',top:'#c95f49',acc:'#f4f1ea',pants:'#2a2a33',shoe:'#f4f1ea',
+  hair:`<path d="M-68,-118 Q-72,-200 0,-204 Q72,-200 68,-118 Q56,-162 0,-166 Q-56,-162 -68,-118 Z" fill="${K}" ${ln}/><path d="M-50,-20 Q0,22 50,-20 L52,-6 Q0,30 -52,-6 Z" fill="${K}"/>`};
+const SKIN={him:CAST.him.skin,her:CAST.her.skin};
+
+// ---------- rig ----------
+const POSE={rest:[[94,-112],[52,14]],mouth:[[104,-128],[26,-312]],phone:[[96,-104],[24,-150]],
+  face:[[116,-206],[38,-352]],hug:[[98,-128],[-40,-192]],ear:[[122,-214],[70,-372]],chin:[[110,-150],[30,-290]]};
+function armPts(a,b,k,s){const A=POSE[a],B=POSE[b];return [[62*s,-238],[lerp(A[0][0],B[0][0],k)*s,lerp(A[0][1],B[0][1],k)],[lerp(A[1][0],B[1][0],k)*s,lerp(A[1][1],B[1][1],k)]]}
+function limb(p,w,col){const d='M'+p.map(q=>q.join(',')).join(' L');return `<path d="${d}" fill="none" stroke="${K}" stroke-width="${w+OW*2}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`}
+function hand(x,y,sk,s){return `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="0" rx="22" ry="26" fill="${sk}" ${ln}/><path d="M${-16*s},-4 q${-16*s},-8 ${-18*s},-26" fill="none" ${ln}/></g>`}
+function person(id,x,y,st={}){
+  const c=CAST[id],sk=c.skin,top=st.top||c.top,acc=st.acc||c.acc,tilt=st.tilt||0,bob=st.bob||0,look=st.look||0,lookY=st.lookY||0,bl=st.blink?.12:1,b=st.breath||0;
+  const uid=id+(st.uid||'');
+  const legs=st.noLegs?'':[-1,1].map(s=>limb([[56*s,40],[50*s,200]],50,c.pants)+`<ellipse cx="${54*s}" cy="218" rx="44" ry="21" fill="${c.shoe}" ${ln}/><ellipse cx="${46*s}" cy="18" rx="46" ry="44" fill="${c.pants}" ${ln}/>`).join('');
+  const TP="M-62,-248 Q-84,-244 -80,-200 L-72,-8 Q-72,12 -50,12 L50,12 Q72,12 72,-8 L80,-200 Q84,-244 62,-248 Z";
+  const torso=`<clipPath id="t${uid}"><path d="${TP}"/></clipPath><path d="${TP}" fill="${top}" ${ln}/>
+   <g clip-path="url(#t${uid})"><path d="M-90,-150 L90,-196 L90,-160 L-90,-114 Z" fill="${acc}" ${ln}/></g>
+   <path d="M-44,-250 Q0,-206 44,-250" fill="none" ${ln}/><path d="M-34,-70 L34,-70" ${ln}/>`;
+  const neck=`<rect x="-19" y="-286" width="38" height="44" fill="${sk}" ${ln}/>`;
+  const ex=c.eyeX,ey=c.eyeY,[rx,ry]=c.eyeR;
+  let eyes;
+  if(st.closed) eyes=[-1,1].map(s=>`<path d="M${s*ex-17},${ey} q17,13 34,0" fill="none" ${ln}/>`).join('');
+  else if(st.squint) eyes=[-1,1].map(s=>`<path d="M${s*ex-16},${ey+4} q16,-18 32,0" fill="none" ${ln}/>`).join('');
+  else eyes=[-1,1].map(s=>`<ellipse cx="${s*ex}" cy="${ey}" rx="${rx}" ry="${ry*bl}" fill="#fff" ${ln}/>`+(bl<1?'':`<circle cx="${s*ex+look*9}" cy="${ey+3+lookY*9}" r="8" fill="${K}"/>`)).join('');
+  const sad=st.mouth==='sad',worried=st.brow==='worry',raised=st.brow==='up';
+  const brows=[-1,1].map(s=>{const inner=worried?-8:0,up=raised?-10:0;return `<path d="M${s*ex-16*s},${c.brow+up+(s<0?inner:0)} L${s*ex+16*s},${c.brow+up+(s<0?0:inner)}" ${ln}/>`}).join('');
+  const glasses=c.glasses?[-1,1].map(s=>`<circle cx="${s*ex}" cy="${ey}" r="31" fill="none" stroke="${K}" stroke-width="6"/>`).join('')+`<path d="M-${ex-31},${ey} L${ex-31},${ey}" ${ln}/>`:'';
+  const nose=`<path d="M4,${ey+12} q16,30 -10,36" fill="none" stroke="${c.nose}" stroke-width="7" stroke-linecap="round"/>`;
+  const my=ey+64,m=st.mouth;
+  const mouth=m==='open'?`<path d="M-26,${my-6} Q0,${my-10} 26,${my-6} Q22,${my+26} 0,${my+28} Q-22,${my+26} -26,${my-6} Z" fill="#5a1f24" ${ln}/>`
+    :m==='grin'?`<path d="M-26,${my-8} Q0,${my-4} 26,${my-8} Q20,${my+18} 0,${my+18} Q-20,${my+18} -26,${my-8} Z" fill="#fff" ${ln}/>`
+    :m==='smirk'?`<path d="M-14,${my} Q8,${my+6} 22,${my-8}" fill="none" ${ln}/>`
+    :m==='flat'?`<path d="M-16,${my} L16,${my}" fill="none" ${ln}/>`
+    :sad?`<path d="M-18,${my+6} Q0,${my-8} 18,${my+6}" fill="none" ${ln}/>`
+    :m==='talk'?`<ellipse cx="0" cy="${my}" rx="15" ry="${6+Math.abs(Math.sin((st.t||0)*20))*11}" fill="#5a1f24" ${ln}/>`
+    :`<path d="M-20,${my-4} Q0,${my+10} 20,${my-4}" fill="none" ${ln}/>`;
+  const headT=`translate(0 ${-282+bob}) rotate(${tilt})`;
+  const head=`<g transform="${headT}">${c.head.replaceAll('SK',sk)}${c.hair}${brows}${eyes}${glasses}${nose}${mouth}</g>`;
+  const [la,lb,lk]=st.armL||['rest','rest',0],[ra,rb,rk]=st.armR||['rest','rest',0];
+  const pl=armPts(la,lb,lk,-1),pr=armPts(ra,rb,rk,1);
+  const arms=limb(pl,40,top)+hand(pl[2][0],pl[2][1],sk,-1)+limb(pr,40,top)+hand(pr[2][0],pr[2][1],sk,1);
+  const upper=`<g transform="translate(0 ${-b*12+(st.lift||0)}) scale(${1+b*.035} 1)"><g transform="${headT}">${c.back()}</g>${torso}${neck}${head}${st.prop||''}${arms}</g>`;
+  return `<g transform="translate(${x} ${y})">${legs}${upper}</g>`;
+}
+const idle=(t,o=0)=>({t,bob:Math.sin(t*2+o)*3,blink:((t+o)%3.3)<.12});
+const laugh=(t,o=0)=>({t,squint:1,mouth:'open',tilt:-5,lift:-Math.abs(Math.sin(t*15+o))*9});
+const cam=(x,y,z,inner)=>`<g transform="translate(540 960) scale(${z}) translate(${-x} ${-y})">${inner}</g>`;
+const phoneHeld=(lit=1)=>`<rect x="-34" y="-222" width="68" height="118" rx="12" fill="#0c0b10" ${ln}/>${lit?`<rect x="-26" y="-214" width="52" height="102" rx="7" fill="#d9ccff" opacity="${lit}"/>`:''}`;
+const phoneEar=`<rect x="56" y="-430" width="40" height="90" rx="9" fill="#0c0b10" ${ln} transform="rotate(12 76 -385)"/>`;
+const ph={armL:['phone','phone',0],armR:['phone','phone',0],prop:phoneHeld(1)};
+const onCall={armR:['ear','ear',0],prop:phoneEar};
+
+// ---------- light ----------
+function light(u,dark,holes,tints){return `<mask id="m${u}"><rect width="${W}" height="${H}" fill="#fff"/>${holes}</mask><rect width="${W}" height="${H}" fill="#02030a" opacity="${dark}" mask="url(#m${u})"/><g style="mix-blend-mode:screen">${tints}</g>`}
+const hole=(cx,cy,rx,ry,op=1)=>op>0?`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#gL)" opacity="${op}"/>`:'';
+const tint=(cx,cy,rx,ry,g,op=1)=>op>0?`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#${g})" opacity="${op}"/>`:'';
+
+// ---------- sets ----------
+function bedroom(u,st={}){
+  const sun=st.sun||0,moon=(st.moon??1)*(1-sun),phL=st.phone,bedPhone=st.bedPhone??0;
+  const glass=mix('#a9c2ec','#ffe0a8',sun);
+  const base=`<rect width="${W}" height="${H}" fill="#33415a"/><rect y="1400" width="${W}" height="520" fill="#222b3f"/><path d="M0,1400 L${W},1400" ${ln}/>
+   <rect x="120" y="420" width="240" height="300" fill="#2a3449" ${ln}/><path d="M150,690 L230,560 L280,620 L330,580 L340,690 Z" fill="#4f7397"/>
+   <rect x="800" y="330" width="230" height="430" fill="${glass}" ${ln}/>${Array.from({length:10},(_,i)=>`<rect x="800" y="${348+i*42}" width="230" height="16" fill="#1d2433"/>`).join('')}<path d="M915,330 L915,760" stroke="#1d2433" stroke-width="5"/>
+   <rect x="170" y="840" width="740" height="330" rx="34" fill="#4a3a5c" ${ln}/>
+   <rect x="240" y="1040" width="230" height="100" rx="40" fill="#d6d9e3" ${ln}/><rect x="610" y="1040" width="230" height="100" rx="40" fill="#d6d9e3" ${ln}/>
+   <path d="M140,1150 L940,1150 L940,1310 L140,1310 Z" fill="#38476a" ${ln}/><path d="M140,1150 L940,1150 L940,1176 L140,1176 Z" fill="#d6d9e3" ${ln}/>
+   <rect x="160" y="1310" width="26" height="60" fill="${K}"/><rect x="894" y="1310" width="26" height="60" fill="${K}"/>
+   <rect x="-20" y="1090" width="210" height="310" fill="#4a3426" ${ln}/><path d="M-20,1150 L190,1150" ${ln}/>
+   <path d="M135,1090 L135,985" stroke="${K}" stroke-width="12"/><ellipse cx="135" cy="1090" rx="46" ry="12" fill="${K}"/>
+   <path d="M75,890 L195,890 L225,990 L45,990 Z" fill="#5e5246" ${ln}/><rect x="0" y="1040" width="62" height="50" rx="6" fill="#0c0b10" ${ln}/>
+   ${bedPhone>=0?`<g transform="translate(770 1168) rotate(-8)"><rect x="-44" y="-12" width="88" height="22" rx="6" fill="#0c0b10" ${ln}/></g>`:''}`;
+  const him=person('him',540,1200,{...(st.him||{}),uid:u});
+  const stripe=(k,f,op)=>{const y=960+k*62;return `<polygon points="430,${y} 720,${y-50} 720,${y-22} 430,${y+28}" fill="${f}" opacity="${op}"/>`};
+  let holes=Array.from({length:6},(_,k)=>stripe(k,'#000',.55*(moon+sun))).join('')+`<rect x="800" y="330" width="230" height="430" fill="#000"/>`
+    +hole(600,900,300,330,.7*moon)+hole(31,1065,170,150,.8*(1-sun))+hole(700,900,1100,1100,sun);
+  let tints=Array.from({length:6},(_,k)=>stripe(k,sun?'#ffd49a':'#bcd0ff',.14*(moon+sun))).join('')
+    +`<polygon points="800,330 1030,330 720,1170 430,1290" fill="url(#${sun?'gSun':'gMoon'})"/>`
+    +tint(600,900,300,330,'tMoon',.8*moon)+tint(31,1065,170,150,'tRed',.9*(1-sun))+tint(800,800,1000,1000,'tWarm',sun*.9);
+  if(phL){holes+=hole(phL.x,phL.y,phL.r||400,phL.r||400,phL.i);tints+=tint(phL.x,phL.y,phL.r||400,phL.r||400,'tPhone',phL.i)}
+  if(bedPhone>0){holes+=hole(770,1160,300,240,bedPhone);tints+=tint(770,1160,300,240,'tPhone',bedPhone)}
+  const glow=`<text x="31" y="1077" text-anchor="middle" font-family="Inter" font-weight="800" font-size="28" fill="#ff4a4a">${st.clock||'3:15'}</text>
+   ${bedPhone>0?`<g transform="translate(770 1168) rotate(-8)"><rect x="-38" y="-8" width="76" height="14" rx="4" fill="#d9ccff" opacity="${bedPhone}"/></g>`:''}`;
+  return base+him+(st.extra||'')+light(u,lerp(.95,.45,sun),holes,tints)+glow;
+}
+function herRoom(u,st={}){
+  const t=st.t||0,sun=st.sun||0,phI=st.phI??1;
+  const bokeh=[[200,560,46,'#ffcf8a'],[320,610,34,'#ff9db8'],[440,575,40,'#ffcf8a'],[650,590,36,'#b9a2ff'],[770,560,44,'#ffcf8a'],[880,615,34,'#ff9db8'],[150,700,30,'#ffcf8a'],[930,720,30,'#ffcf8a']];
+  const base=`<rect width="${W}" height="${H}" fill="${mix('#2c2238','#5a4560',sun)}"/>
+   <rect x="120" y="760" width="840" height="560" rx="40" fill="#5b3f5e" ${ln}/><rect x="250" y="960" width="580" height="200" rx="70" fill="#e7dbe6" ${ln}/>`;
+  const her=person('her',540,1300,{...(st.her||{}),uid:u});
+  const blanket=`<path d="M60,1260 Q540,1180 1020,1260 L1080,1920 L0,1920 Z" fill="#4b3a66" ${ln}/><path d="M200,1400 Q540,1350 880,1420" fill="none" stroke="#3a2d50" stroke-width="10"/>`;
+  const holes=hole(540,1000,400,420,phI)+bokeh.map(([x,y,r])=>hole(x,y,r*3,r*3,.45)).join('')+hole(540,900,1200,1200,sun);
+  const tints=tint(540,1000,400,420,'tPhone',phI)+tint(300,600,1100,1100,'tWarm',sun*.8);
+  const lights=`<path d="M120,560 Q540,660 960,560" fill="none" stroke="#120e18" stroke-width="4"/><g filter="url(#blur8)">${bokeh.map(([x,y,r,c],i)=>`<circle cx="${x}" cy="${y}" r="${r*(.92+.08*Math.sin(t*2+i))}" fill="${c}" opacity="${.5*(1-sun*.6)}"/>`).join('')}</g>`;
+  return base+her+blanket+light(u,lerp(.9,.4,sun),holes,tints)+lights;
+}
+function living(u,st={}){
+  const t=st.t||0;
+  const base=`<rect width="${W}" height="${H}" fill="#4a3a52"/><rect y="1400" width="${W}" height="520" fill="#2e2638"/><path d="M0,1400 L${W},1400" ${ln}/>
+   <rect x="690" y="380" width="260" height="300" fill="#1d2747" ${ln}/><circle cx="880" cy="450" r="30" fill="#f4f1ea" ${ln}/><path d="M820,380 L820,680 M690,530 L950,530" ${ln}/>
+   <rect x="170" y="430" width="220" height="170" fill="#c95f49" ${ln}/><path d="M190,570 L250,490 L290,540 L320,510 L370,570 Z" fill="#f2b631" ${ln}/>
+   <ellipse cx="540" cy="1640" rx="460" ry="110" fill="#3b3048" ${ln}/>
+   <path d="M30,770 L30,1400" stroke="${K}" stroke-width="14"/><ellipse cx="30" cy="1400" rx="54" ry="13" fill="${K}"/><path d="M-30,690 L80,690 L112,790 L-60,790 Z" fill="#ffd890" ${ln}/>
+   <path d="M120,930 Q120,880 170,880 L910,880 Q960,880 960,930 L960,1180 L120,1180 Z" fill="#c4614c" ${ln}/>
+   <path d="M120,1160 L960,1160 Q990,1160 990,1200 L990,1300 L90,1300 L90,1200 Q90,1160 120,1160 Z" fill="#a84f3d" ${ln}/><path d="M540,1170 L540,1290" ${ln}/>
+   <rect x="58" y="1010" width="120" height="300" rx="50" fill="#c4614c" ${ln}/><rect x="902" y="1010" width="120" height="300" rx="50" fill="#c4614c" ${ln}/>`;
+  const ppl=person('him',st.hx||400,1200,{...(st.him||{}),uid:u})+person('her',st.gx||690,1200,{...(st.her||{}),uid:u});
+  return base+ppl+light(u,.82,hole(60,800,1300,1250,1),tint(60,800,1100,1100,'tWarm',1));
+}
+
+// ---------- phone screens ----------
+function phoneShell(u,inner,o={}){
+  const tilt=o.tilt||0,dx=o.dx||0,sk=o.skin||SKIN.him;
+  return `<rect width="${W}" height="${H}" fill="#05050a"/><rect x="200" y="260" width="680" height="1400" rx="100" fill="${o.glow||'#8a5cf0'}" opacity=".32" filter="url(#blur40)"/>
+  <g transform="translate(${540+dx} 960) rotate(${tilt}) translate(-540 -960)">
+   <rect x="210" y="250" width="660" height="1380" rx="92" fill="#0c0b10" ${ln}/>
+   <clipPath id="scr${u}"><rect x="238" y="278" width="604" height="1324" rx="68"/></clipPath><g clip-path="url(#scr${u})">${inner}</g>
+   <ellipse cx="170" cy="1060" rx="62" ry="110" fill="${sk}" ${ln}/><ellipse cx="180" cy="1260" rx="60" ry="100" fill="${sk}" ${ln}/>
+   <ellipse cx="${905-(o.thumb||0)*40}" cy="${1300+(o.thumbY||0)}" rx="70" ry="128" fill="${sk}" ${ln} transform="rotate(-20 ${905-(o.thumb||0)*40} ${1300+(o.thumbY||0)})"/>
+  </g><rect width="${W}" height="${H}" fill="url(#vig)"/>`;
+}
+const T=(x,y,s,txt,o={})=>`<text x="${x}" y="${y}" font-family="Inter" font-weight="${o.w||500}" font-size="${s}" fill="${o.c||'#fff'}" text-anchor="${o.a||'start'}">${esc(txt)}</text>`;
+const avatar=(x,y,r,c,l)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>${T(x,y+r*.36,r*.95,l,{w:800,a:'middle'})}`;
+// typing: seq of [t0,t1,target]; text moves from previous value to target by typing or deleting
+function typed(lt,seq,init=''){let cur=[...init];for(const[a,b,toS]of seq){const to=[...toS];if(lt<a)return cur.join('');const k=b>a?seg(lt,a,b):1;let keep=0;while(keep<cur.length&&keep<to.length&&cur[keep]===to[keep])keep++;const del=cur.length-keep,n=Math.round((del+to.length-keep)*k);cur=n<=del?cur.slice(0,cur.length-n):to.slice(0,keep+n-del);if(lt<b)return cur.join('')}return cur.join('')}
+const tw=s=>[...s].reduce((w,ch)=>w+(/[\u{1F300}-\u{1FAFF}\u2764]/u.test(ch)?36:/[A-Z]/.test(ch)?20:16.5),0);
+function chatUI(u,lt,c){
+  // c: {name,col,initial,me,them,msgs:[{me,text,at,from}],draft:str,seen,skin,glow}
+  const top=`<rect width="${W}" height="${H}" fill="#0f0d15"/><rect x="238" y="278" width="604" height="150" fill="#17141f"/>
+   <path d="M290,360 l-18,-18 m0,0 l18,-18" transform="translate(0 18)" stroke="#9d95b5" stroke-width="6" fill="none" stroke-linecap="round"/>${avatar(380,356,38,c.col,c.initial)}${T(436,368,36,c.name,{w:800})}
+   ${T(540,486,24,c.stamp||'',{w:700,c:'#6f6887',a:'middle'})}`;
+  let y=520,body='';
+  for(const m of c.msgs){if(lt<m.at)continue;const p=ease(seg(lt,m.at,m.at+.18)),w=Math.min(560,60+tw(m.text)),x=m.me?810-w:270,col=m.me?c.me:(m.col||c.them);
+    if(m.from){body+=T(x+16,y+22,22,m.from,{w:700,c:'#8d87a3'});y+=32}
+    body+=`<g opacity="${p}" transform="translate(0 ${12*(1-p)})"><rect x="${x}" y="${y}" width="${w}" height="80" rx="40" fill="${col}"/>${T(x+30,y+51,31,m.text)}</g>`;y+=100}
+  if(c.seen&&lt>c.seen.at)body+=T(806,y+6,22,c.seen.label,{w:700,c:'#6f6887',a:'end'});
+  if(c.dots&&lt>c.dots[0]&&lt<c.dots[1])body+=`<rect x="270" y="${y}" width="120" height="70" rx="35" fill="${c.them}"/>`+[0,1,2].map(i=>`<circle cx="${302+i*28}" cy="${y+35}" r="8" fill="#fff" opacity="${.4+.6*Math.abs(Math.sin(lt*6+i))}"/>`).join('');
+  const d=c.draft||'',cur=Math.floor(lt*2.4)%2?'':'|';
+  const bar=`<rect x="262" y="1480" width="470" height="84" rx="42" fill="#24202e"/>${d?T(292,1534,32,d+cur):T(292,1534,32,'Message',{c:'#6f6887'})}
+   <circle cx="782" cy="1522" r="40" fill="${d?c.col:'#2a2535'}"/><path d="M766,1522 l32,0 m-14,-14 l14,14 l-14,14" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  return top+body+bar;
+}
+function lockUI(lt,c){
+  let n='';(c.notifs||[]).forEach((m,i)=>{if(lt<m.at)return;const p=ease(seg(lt,m.at,m.at+.25)),y=850+i*176;
+    n+=`<g opacity="${p}" transform="translate(0 ${-30*(1-p)})"><rect x="262" y="${y}" width="556" height="160" rx="40" fill="#2a2338"/>${avatar(340,y+80,42,m.col,m.initial)}
+     ${T(404,y+64,34,m.name,{w:800})}${T(780,y+64,26,'now',{c:'#9d95b5',a:'end'})}${T(404,y+114,32,m.text,{c:'#ddd6ef'})}</g>`});
+  return `<rect width="${W}" height="${H}" fill="${c.bg||'#140f1f'}"/><circle cx="700" cy="520" r="230" fill="${c.bg2||'#21182f'}"/>
+   ${T(540,470,34,c.day||'Sunday',{w:700,c:'#cfc8e6',a:'middle'})}${T(540,690,230,c.time,{w:800,a:'middle'})}${n}`;
+}
+function callLog(lt){
+  const rows=[['Yesterday','2:14:07'],['Sunday','1:47:32'],['Saturday','3:02:11'],['Friday','58:20'],['Thursday','2:31:45'],['Wednesday','1:12:09']];
+  return `<rect width="${W}" height="${H}" fill="#0f0d15"/>${T(270,400,54,'Recents',{w:800})}`+rows.map(([d,du],i)=>{const a=.04+i*.1,p=ease(seg(lt,a,a+.2));
+    return `<g opacity="${p}" transform="translate(${30*(1-p)} 0)"><path d="M262,${520+i*130} L818,${520+i*130}" stroke="#24202e" stroke-width="2"/>${avatar(320,580+i*130,36,'#8a5cf0','H')}
+     ${T(376,572+i*130,32,'her',{w:800})}${T(376,610+i*130,24,d,{c:'#8d87a3'})}${T(812,588+i*130,30,du,{w:700,c:'#b9a2ff',a:'end'})}</g>`}).join('');
+}
+function storyUI(u,lt){
+  const p=seg(lt,0,4);
+  const photo=`<rect width="${W}" height="${H}" fill="#e0785f"/>${[[330,500,40],[520,430,30],[720,520,44],[420,640,24],[800,700,30]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#ffd890" opacity=".55" filter="url(#blur8)"/>`).join('')}
+   ${cam(560,1150,1.05,person('guy',460,1450,{uid:u+'g',t:lt,mouth:'grin',squint:1,tilt:4,noLegs:1})+person('her',660,1450,{uid:u+'h',...laugh(lt),armL:['mouth','mouth',1],noLegs:1}))}`;
+  return photo+`<rect x="262" y="300" width="556" height="8" rx="4" fill="#ffffff55"/><rect x="262" y="300" width="${556*p}" height="8" rx="4" fill="#fff"/>
+   ${avatar(310,370,32,'#8a5cf0','H')}${T(358,382,30,'her',{w:800})}${T(420,382,26,'2h',{c:'#ffffffcc'})}
+   <rect x="262" y="1490" width="556" height="80" rx="40" fill="none" stroke="#ffffffaa" stroke-width="3"/>${T(300,1540,28,'Send message',{c:'#ffffffcc'})}`;
+}
+const blackCard=(txt)=>`<rect width="${W}" height="${H}" fill="#05050a"/>`;
+let CAPY=1330;
+function splitPh(u,top,bot){
+  CAPY=975;return `<rect width="${W}" height="${H}" fill="#05050a"/><g transform="translate(270 0) scale(.5)">${top}</g><g transform="translate(270 960) scale(.5)">${bot}</g><rect y="956" width="${W}" height="8" fill="${K}"/>`;
+}
+function split(u,top,bot){
+  return `<clipPath id="ct${u}"><rect width="${W}" height="958"/></clipPath><clipPath id="cb${u}"><rect y="962" width="${W}" height="958"/></clipPath>
+  <g clip-path="url(#ct${u})"><g transform="translate(0 -480)">${top}</g></g><g clip-path="url(#cb${u})"><g transform="translate(0 480)">${bot}</g></g><rect y="956" width="${W}" height="8" fill="${K}"/>`;
+}
+
+// ---------- the story ----------
+// sections stretch to the song; shot and caption times are fractions of their section
+const SECTIONS=[
+ {id:'PRE',name:'Verse 2 + pre-chorus, filtered',cue:'"How come when I love somebody"',col:'#4f7397',dur:44.241},
+ {id:'CH',name:'Chorus, full',cue:'"But now it\u2019s hard to breathe"',col:'#c95f49',dur:23.143}];
+const herChat=(extra)=>({name:'her',col:'#8a5cf0',initial:'H',me:'#2f7a7e',them:'#8a5cf0',...extra});
+const hisChat=(extra)=>({name:'him',col:'#2f7a7e',initial:'J',me:'#8a5cf0',them:'#2f7a7e',...extra});
+const SHOTS=[
+ // A: cold open, then rewind to them together
+ ['PRE',0,3.462,'Cold open: both awake at 3:15',(u,lt,d,t)=>split(u,cam(540,880,1.7,bedroom(u+'a',{t,phone:{x:540,y:1040,i:1,r:380},bedPhone:-1,him:{...idle(t),lookY:1,mouth:'flat',...ph}})),cam(540,1000,1.45,herRoom(u+'b',{t,her:{...idle(t,1),lookY:1,mouth:'flat',...ph}})))],
+ ['PRE',3.462,4.771,'Card: 3 weeks earlier',(u,lt)=>blackCard()],
+ ['PRE',4.771,7.268,'Couch: laughing together',(u,lt,d,t)=>cam(545,1000,1.25+.06*seg(lt,0,d),living(u,{t,him:{...(lt%3<1.6?laugh(t):idle(t)),look:1},her:{...(lt%3>.4&&lt%3<2.4?laugh(t,1):idle(t,1)),look:-1,armL:['rest','mouth',lt%3>.4&&lt%3<2.4?1:0]}}))],
+ // B: chorus 1, everyone sees it except them
+ ['PRE',7.268,9.425,'Group chat: are you two dating??',(u,lt)=>phoneShell(u,chatUI(u,lt,{name:'the group',col:'#c99a2e',initial:'G',me:'#2f7a7e',them:'#3a3548',stamp:'Today 9:12 PM',
+    msgs:[{text:'are you two dating??',from:'Kofi',at:.05},{me:1,text:'ew no',at:.5},{text:'ew no',from:'her',col:'#8a5cf0',at:.5},{text:'\u{1F480}\u{1F480}\u{1F480}',from:'Kofi',at:1.0}]}),{tilt:-1})],
+ ['PRE',9.425,10.575,'Call log: hours every night',(u,lt)=>phoneShell(u,callLog(lt),{tilt:1})],
+ ['PRE',10.575,11.775,'Split: late night calls',(u,lt,d,t)=>split(u,cam(540,900,1.6,bedroom(u+'a',{t,moon:1,phone:{x:610,y:830,i:.8,r:300},bedPhone:-1,him:{...idle(t),...onCall,mouth:(lt%2.2)<1.1?'talk':'grin',look:1}})),cam(540,1000,1.4,herRoom(u+'b',{t,phI:.7,her:{...idle(t,1),...onCall,mouth:(lt%2.2)>1.1?'talk':'grin',squint:(lt%2.2)>1.7,look:-1}})))],
+ ['PRE',11.775,13.075,'Couch: her head on his shoulder',(u,lt,d,t)=>cam(520,900,1.7,living(u,{t,hx:440,gx:620,him:{...idle(t),look:1,lookY:.5,mouth:'smile'},her:{...idle(t,1),closed:1,tilt:-14,mouth:'smile'}}))],
+ ['PRE',13.075,14.654,'Chat: inside jokes at 1 AM',(u,lt)=>phoneShell(u,chatUI(u,lt,herChat({stamp:'Today 1:04 AM',msgs:[{text:'lmaooo stoppp',at:.03},{me:1,text:'u started it',at:.25},{text:'ur so weird',at:.47},{me:1,text:'u love it',at:.69},{text:'...',at:.95}]})),{tilt:-1})],
+ // C: post-chorus
+ ['PRE',14.654,17.57,'Close-up: smiling at the phone',(u,lt,d,t)=>cam(540,880,2.1+.1*seg(lt,0,d),bedroom(u,{t,moon:.8,phone:{x:540,y:1040,i:1,r:380},bedPhone:-1,him:{...idle(t),lookY:1,mouth:lt>1?'grin':'smile',...ph}}))],
+ // D: verse 2, the other guy
+ ['PRE',17.57,20.082,'Her story: with another guy',(u,lt)=>phoneShell(u,storyUI(u,lt),{glow:'#e0785f'})],
+ ['PRE',20.082,22.551,'Close-up: his smile drops',(u,lt,d,t)=>cam(540,860,2.3,bedroom(u,{t,moon:.8,phone:{x:540,y:1040,i:1,r:380},bedPhone:-1,him:{...idle(t),lookY:1,mouth:lt<.35?'smile':'flat',brow:lt>.7?'worry':'',...ph}}))],
+ ['PRE',22.551,25.678,'Chat: did u see my story / lol',(u,lt)=>phoneShell(u,chatUI(u,lt,herChat({stamp:'Today 11:20 PM',msgs:[{text:'did u see my story lol',at:.1},{me:1,text:'lol',at:1.9}],draft:typed(lt,[[1.3,1.6,'lol'],[1.9,1.9,'']]),seen:{at:2.4,label:'Seen'}})),{tilt:1,thumb:lt>1.2&&lt<1.7?1:.5})],
+ ['PRE',25.678,28.535,'Her: she notices',(u,lt,d,t)=>cam(540,960,1.8,herRoom(u,{t,her:{...idle(t,1),lookY:1,mouth:lt<.4?'smile':'flat',brow:lt>.8?'worry':'',...ph}}))],
+ // E: pre-chorus, the game
+ ['PRE',28.535,30.137,'Split: phones face down',(u,lt,d,t)=>split(u,cam(560,1000,1.35,bedroom(u+'a',{t,clock:'11:48',bedPhone:0,him:{...idle(t),look:lt%2.4>1.4?1:0,lookY:lt%2.4>1.4?.8:0,mouth:'flat'}})),cam(540,1060,1.25,herRoom(u+'b',{t,phI:.15,her:{...idle(t,1),look:lt%2.6>1.2?1:0,lookY:lt%2.6>1.2?1:0,mouth:'flat'}})))],
+ ['PRE',30.137,32.478,'Split: lock screens, no texts, time crawls',(u,lt,d)=>{const times=['11:48','12:31','1:06','1:52','2:40'],i=Math.min(4,Math.floor(lt/(d/5))),tm=times[i];
+   return splitPh(u,phoneShell(u+'a',lockUI(lt,{time:tm,day:'Saturday'}),{tilt:-2}),phoneShell(u+'b',lockUI(lt,{time:tm,day:'Saturday'}),{tilt:2,skin:SKIN.her}))}],
+ ['PRE',32.478,35.006,'Split: pick it up, put it down',(u,lt,d,t)=>{const up=lt%1.2>.25&&lt%1.2<.85;return split(u,cam(540,900,1.6,bedroom(u+'a',{t,clock:'2:58',bedPhone:up?-1:0,phone:up?{x:540,y:1040,i:.9,r:340}:null,him:{...idle(t),mouth:'flat',lookY:up?1:0,brow:'worry',...(up?ph:{})}})),cam(540,1000,1.4,herRoom(u+'b',{t,phI:up?1:.15,her:{...idle(t,1),mouth:'flat',lookY:up?1:0,brow:'worry',...(up?ph:{})}})))}],
+ // F: chorus 2, 3:15
+ ['PRE',35.006,38.953,'Split: 3:15, both awake',(u,lt,d,t)=>split(u,cam(540,1000,1.3,bedroom(u+'a',{t,phone:{x:540,y:1040,i:1,r:380},bedPhone:-1,him:{...idle(t),lookY:1,mouth:'flat',...ph}})),cam(540,1060,1.2,herRoom(u+'b',{t,her:{...idle(t,1),lookY:1,mouth:'flat',...ph}})))],
+ ['PRE',38.953,42.041,'Split: both type "you up?", both delete',(u,lt,d)=>{const sq=[[.3,1.0,'you up?'],[1.6,2.0,'']];
+   return splitPh(u,phoneShell(u+'a',chatUI(u+'a',lt,herChat({stamp:'Today 3:15 AM',msgs:[{text:'ur so weird',at:-1},{me:1,text:'u love it',at:-1}],draft:typed(lt,sq)})),{tilt:-1,thumb:lt>.3&&lt<1.0?1:.5}),
+     phoneShell(u+'b',chatUI(u+'b',lt,hisChat({stamp:'Today 3:15 AM',msgs:[{me:1,text:'ur so weird',at:-1},{text:'u love it',at:-1}],draft:typed(lt-.25,sq)})),{tilt:1,skin:SKIN.her,glow:'#2f7a7e',thumb:lt>.55&&lt<1.25?1:.5}))}],
+ ['PRE',42.041,44.241,'Split: phones down, eyes open in the dark',(u,lt,d,t)=>split(u,cam(540,880,1.8,bedroom(u+'a',{t,moon:.7,bedPhone:0,him:{...idle(t),mouth:'flat',brow:'worry',look:-.3}})),cam(540,960,1.6,herRoom(u+'b',{t,phI:.1,her:{...idle(t,1),mouth:'flat',brow:'worry',look:.3}})))],
+ // G: morning
+ ['CH',0,3.522,'Her: morning, she texts first',(u,lt,d,t)=>cam(540,960,1.8,herRoom(u,{t,sun:1,her:{...idle(t,1),lookY:1,mouth:lt>.7?'grin':'smile',squint:lt>1.8&&lt<2.6?1:0,...ph}}))],
+ ['CH',3.522,6.642,'Him: her text lights up the phone',(u,lt,d,t)=>{const lit=lt>.3?1:0;return cam(600,980,1.35,bedroom(u,{t,sun:1,clock:'8:02',bedPhone:lit,him:{...idle(t),look:lt>.5?1:0,lookY:lt>.5?.8:0,mouth:lt>.9?'grin':'flat',brow:lt>.9?'up':''}}))}],
+ ['CH',6.642,9.924,'Chat: "Morning, beautiful" becomes "Morning \u{1F602}"',(u,lt)=>phoneShell(u,chatUI(u,lt,herChat({stamp:'Today 8:02 AM',msgs:[{text:'Good morninggg \u2764\uFE0F',at:-1},{me:1,text:'Morning \u{1F602}',at:2.6}],
+    draft:typed(lt,[[.1,1,'Morning, beautiful'],[1.3,1.8,'Morning'],[2,2.25,'Morning \u{1F602}'],[2.6,2.6,'']])})),{tilt:1,glow:'#ffab4a',thumb:(lt>.1&&lt<1)||(lt>1.3&&lt<2.25)?1:.5})],
+ ['CH',9.924,12.706,'Her: shakes her head, smiling',(u,lt,d,t)=>cam(540,960,1.8,herRoom(u,{t,sun:1,her:{...idle(t,1),lookY:1,mouth:'grin',tilt:Math.sin(lt*7)*6*(lt<1.6?1:0),...ph}}))],
+ ['CH',12.706,15.826,'Chat: "You\u2019re so annoying."',(u,lt)=>phoneShell(u,chatUI(u,lt,herChat({stamp:'Today 8:03 AM',msgs:[{text:'Good morninggg \u2764\uFE0F',at:-1},{me:1,text:'Morning \u{1F602}',at:-1},{text:'You\u2019re so annoying.',at:.9}],dots:[.1,.9]})),{tilt:-1,glow:'#ffab4a'})],
+ ['CH',15.826,23.143,'Split: "You\u2019re so annoying." Smiles fade.',(u,lt,d,t)=>{const fade=lt>2.6;return split(u,cam(540,880,1.8,bedroom(u+'a',{t,sun:1,clock:'8:03',phone:{x:540,y:1040,i:.6,r:380},bedPhone:-1,him:{...idle(t),lookY:1,...(lt>.2&&lt<1.8?laugh(t):{}),mouth:lt<.2?'smile':lt<1.8?'open':fade?'flat':'smile',...ph}})),
+    cam(540,960,1.6,herRoom(u+'b',{t,sun:1,her:{...idle(t,1),lookY:1,...(lt>.4&&lt<1.9?laugh(t,2):{}),mouth:lt>.4&&lt<1.9?'open':fade?'flat':'smile',...ph}})))}],
+];
+const CAPS=[[0.24, 2.025, "3:15 AM."], [2.045, 3.312, "BOTH *AWAKE*."], [3.522, 4.841, "3 WEEKS *EARLIER*."], [4.861, 5.800000000000001, "YOU TWO ARE *CLOSE*."], [5.82, 7.568, "*EVERYONE* SEES IT."], [7.808, 9.465, "*EXCEPT* YOU TWO."], [9.485, 10.615, "*HOURS* ON THE PHONE."], [10.635, 11.76, "EVERY *NIGHT*."], [11.865, 13.145, "IT'S *NOTHING* THOUGH."], [13.165, 14.724, "*JUST* FRIENDS."], [14.744, 16.402, "YOU *SMILE* AT YOUR PHONE."], [16.422, 17.52, "A *LOT*."], [18.11, 20.182, "THEN *HE* SHOWS UP."], [20.772, 22.401, "YOU DON'T *CARE*."], [22.691, 25.678, "YOU SEND \"*LOL*\"."], [26.218, 27.785, "SHE *NOTICES*."], [28.775, 30.207, "NOW IT'S A *GAME*."], [30.227, 32.647999999999996, "WHOEVER TEXTS *FIRST* LOSES."], [32.668, 34.606, "SO NOBODY *DOES*."], [35.296, 37.034, "3:15."], [37.054, 39.003, "*AGAIN*."], [39.193, 40.443999999999996, "*BOTH* TYPING."], [40.464, 41.891, "*BOTH* DELETING."], [45.181, 47.54, "*MORNING*. SHE TEXTS FIRST."], [51.423, 54.042, "YOU DELETE \"*BEAUTIFUL*\"."], [54.905, 56.224, "SHE *KNOWS*."], [60.407, 61.801, "YOU *BOTH* DO."], [62.691, 64.714, "*SAME* TIME TOMORROW."]];
+
+// ---------- timeline ----------
+let starts=null,D=0,TL=[],CL=[];
+function build(durs){
+  let a=0;const at={};SECTIONS.forEach((s,i)=>{at[s.id]=[a,durs[i]];a+=durs[i]});D=a+2.667;
+  TL=SHOTS.map(([sid,s0,s1,n,f])=>{const[a0]=at[sid];return{a:a0+s0,b:a0+s1,n,f,sid}});
+  CL=CAPS.map(([a,b,txt])=>({a,b,txt}));
+  TL.push({a:a,b:D,n:'End card',f:()=>`<rect width="${W}" height="${H}" fill="#05050a"/>`,sid:'end'});
+}
+build(SECTIONS.map(s=>s.dur));
+function caption(t){
+  const c=CL.find(c=>t>=c.a&&t<c.b);if(!c)return '';
+  const k=ease(seg(t,c.a,c.a+.12)),s=.9+.1*k,len=c.txt.length,fs=len>24?56:66;
+  const parts=c.txt.split('*').map((p,i)=>`<tspan fill="${i%2?'#f2b631':'#fff'}">${esc(p)}</tspan>`).join('');
+  return `<g transform="translate(540 ${CAPY}) scale(${s})" opacity="${k}"><text x="0" y="0" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="${fs}" stroke="${K}" stroke-width="16" paint-order="stroke" stroke-linejoin="round">${parts}</text></g>`;
+}
+const XF=.3;
+function render(t){
+  t=cl(t,0,D-.001);
+  let out=`<defs><radialGradient id="gL"><stop offset="0" stop-color="#000"/><stop offset=".5" stop-color="#000" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+   ${[['tPhone','#b9a2ff',.38],['tWarm','#ffab4a',.42],['tRed','#ff3b3b',.4],['tMoon','#a9c4ff',.3]].map(([id,c,o])=>`<radialGradient id="${id}"><stop offset="0" stop-color="${c}" stop-opacity="${o}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')}
+   <linearGradient id="gMoon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe0ff" stop-opacity=".16"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></linearGradient>
+   <linearGradient id="gSun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd49a" stop-opacity=".3"/><stop offset="1" stop-color="#ffd49a" stop-opacity="0"/></linearGradient>
+   <radialGradient id="vig" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></radialGradient>
+   <filter id="blur8" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+   <filter id="blur40" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="40"/></filter></defs>`;
+  CAPY=1330;
+  const i=TL.findIndex(s=>t>=s.a&&t<s.b),s=TL[i];
+  if(i>0&&t-s.a<XF){const p=TL[i-1];out+=p.f('p'+(i-1),t-p.a,p.b-p.a,t)}
+  out+=`<g opacity="${i>0?ease(seg(t,s.a,s.a+XF)):1}">${s.f('s'+i,t-s.a,s.b-s.a,t)}</g><rect width="${W}" height="${H}" fill="url(#vig)" opacity=".55"/>`;
+  out+=caption(t);
+  const A=TL.find(x=>x.n==='Card: 3 weeks earlier');
+  const e=TL[TL.length-1];
+  if(t>=e.a){const k=ease(seg(t,e.a,e.a+.6));out+=`<g opacity="${k}">${`<text x="540" y="930" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="230" fill="#b57bff">3:15</text>`}
+    ${T(540,1010,40,'just friends.',{w:700,a:'middle'})}${T(540,1640,30,'Song: 3:15 (Breathe) by Russ',{c:'#8d87a3',a:'middle'})}</g>`}
+  S.innerHTML=out;
+}
+window.__render=render;window.__dur=()=>D;window.__build=build;
+
+const Q=new URLSearchParams(location.search);
+if(Q.has('d'))build(Q.get('d').split(',').map(Number));
+if(Q.has('capture')){document.body.classList.add('cap');render(0)}
+else{
+  const $=id=>document.getElementById(id),pp=$('pp'),sc=$('sc'),tc=$('tc');
+  sc.max=D;$('bar').innerHTML=SECTIONS.map(s=>`<i style="flex:${s.dur};background:${s.col}" title="${s.name}"></i>`).join('');
+  $('tl').innerHTML=TL.map(s=>`<div class="shot"><b>${s.a.toFixed(1)}s</b><span>${esc(s.n)}</span></div>`).join('');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let playing=!reduce,t=0,last=performance.now();
+  const setBtn=()=>pp.textContent=playing?'Pause':'Play';setBtn();
+  pp.onclick=()=>{playing=!playing;if(t>=D-.05)t=0;setBtn();last=performance.now()};
+  sc.oninput=()=>{t=+sc.value;render(t);tc.textContent=t.toFixed(1)+'s'};
+  const loop=n=>{if(playing){t+=(n-last)/1000;if(t>=D)t=0;sc.value=t;tc.textContent=t.toFixed(1)+'s';render(t)}last=n;requestAnimationFrame(loop)};
+  render(reduce?60:0);requestAnimationFrame(loop);
+}
+}
+</script>
+</body>
+</html>
